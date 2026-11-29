@@ -11,7 +11,11 @@ private val LightColorScheme = lightColorScheme(
     background = LightBackground,
     surface = LightBackground,
     onBackground = LightText,
-    onSurfaceVariant = LightSurfaceIcon
+    onSurfaceVariant = LightSurfaceIcon,
+    surfaceVariant = LightSurfaceVariant,
+    surfaceTint = LightSurfaceTint,
+    surfaceDim = LightSurfaceDim,
+    surfaceBright = LightSurfaceBright
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -19,7 +23,11 @@ private val DarkColorScheme = darkColorScheme(
     background = DarkBackground,
     surface = DarkBackground,
     onBackground = DarkText,
-    onSurfaceVariant = DarkSurfaceIcon
+    onSurfaceVariant = DarkSurfaceIcon,
+    surfaceVariant = DarkSurfaceVariant,
+    surfaceTint = DarkSurfaceTint,
+    surfaceDim = DarkSurfaceDim,
+    surfaceBright = DarkSurfaceBright
 )
 
 @Composable
