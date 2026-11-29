@@ -1,136 +1,58 @@
 package com.example.playlistmaker
 
-import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.core.content.edit
+import androidx.core.view.WindowCompat
+import androidx.navigation.compose.rememberNavController
 import com.example.playlistmaker.ui.theme.PlaylistMakerTheme
+
+private const val PREFS_NAME = "playlist_maker_prefs"
+private const val KEY_DARK_THEME = "dark_theme"
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+
         setContent {
-            PlaylistMakerTheme {
-                MainScreen()
+            val systemDark = isSystemInDarkTheme()
+            var savedTheme by remember {
+                mutableStateOf(
+                    if (prefs.contains(KEY_DARK_THEME)) {
+                        prefs.getBoolean(KEY_DARK_THEME, false)
+                    } else {
+                        null
+                    }
+                )
+            }
+            val darkTheme = savedTheme ?: systemDark
+
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView)
+                    .isAppearanceLightStatusBars = !darkTheme
+            }
+
+            PlaylistMakerTheme(darkTheme = darkTheme) {
+                val navController = rememberNavController()
+                PlaylistHost(
+                    navController = navController,
+                    darkTheme = darkTheme,
+                    onDarkThemeChange = { isDark ->
+                        savedTheme = isDark
+                        prefs.edit { putBoolean(KEY_DARK_THEME, isDark) }
+                    }
+                )
             }
         }
-    }
-}
-
-@Composable
-fun MainScreen() {
-    val context = LocalContext.current
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
-    ) {
-
-        // Синяя верхняя часть
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(58.dp)
-                .padding(16.dp)
-        ) {
-            Text(
-                text = "Playlist Maker", color = Color.White, style = MaterialTheme.typography.titleLarge
-            )
-        }
-
-        // Основная часть экрана
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 14.dp)
-                .background(
-                    MaterialTheme.colorScheme.background,
-                    shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                .padding(top = 8.dp)
-        ) {
-
-            MenuItem(
-                title = "Поиск", icon = R.drawable.icon_search, onClick = {
-                    context.startActivity(
-                        Intent(context, SearchActivity::class.java)
-                    )
-                })
-
-            MenuItem(
-                title = "Плейлисты", R.drawable.icon_playlist, onClick = {
-                    Toast.makeText(
-                        context, "Нажата кнопка \"Плейлисты\"", Toast.LENGTH_SHORT
-                    ).show()
-                })
-
-            MenuItem(
-                title = "Избранное", R.drawable.icon_heart_stroke, onClick = {
-                    Toast.makeText(
-                        context, "Нажата кнопка \"Избранное\"", Toast.LENGTH_SHORT
-                    ).show()
-                })
-
-            MenuItem(
-                title = "Настройки", R.drawable.icon_settings, onClick = {
-                    context.startActivity(
-                        Intent(context, SettingsActivity::class.java)
-                    )
-                })
-        }
-    }
-}
-
-@Composable
-fun MenuItem(
-    title: String, @DrawableRes icon: Int, onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(66.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 28.dp)
-            .padding(vertical = 20.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = title,
-            tint = MaterialTheme.colorScheme.onBackground
-        )
-
-        Text(
-            text = title,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 8.dp),
-            color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        Icon(
-            painter = painterResource(R.drawable.icon_chevron_right),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
